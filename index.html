@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA y Subtítulos Automáticos | Educación Superior Inclusiva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            academic: {
+              950: '#081226',
+              900: '#0F2143',
+              800: '#163163',
+              700: '#1D4ED8',
+              600: '#2563EB',
+              50: '#EFF6FF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --font-scale: 1;
+    }
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+    body.high-contrast {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+    }
+    body.high-contrast section,
+    body.high-contrast header,
+    body.high-contrast footer,
+    body.high-contrast nav,
+    body.high-contrast .card-surface {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+      border-color: #FACC15 !important;
+    }
+    body.high-contrast .accent-text {
+      color: #FACC15 !important;
+    }
+    body.high-contrast .btn-primary {
+      background-color: #FACC15 !important;
+      color: #000000 !important;
+      font-weight: 700 !important;
+    }
+    .caption-glow {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- Enlace de salto para lectores de pantalla y teclado -->
+  <a href="#contenido-principal" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-academic-700 focus:text-white focus:rounded-lg">
+    Saltar al contenido principal
+  </a>
+
+  <!-- Barra Superior de Accesibilidad (WCAG) -->
+  <div role="region" aria-label="Herramientas de accesibilidad visual" class="bg-academic-950 text-slate-100 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+        <span class="font-medium tracking-wide text-slate-300">Portal Académico Accesible · Estándar WCAG 2.1 AA/AAA</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-slate-400 mr-1 hidden sm:inline">Texto:</span>
+        <button onclick="setFontScale(0.9)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition" aria-label="Reducir tamaño de letra">A-</button>
+        <button onclick="setFontScale(1)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition" aria-label="Restablecer tamaño de letra">100%</button>
+        <button onclick="setFontScale(1.15)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition" aria-label="Aumentar tamaño de letra">A+</button>
+        <span class="text-slate-700 mx-1">|</span>
+        <button id="btn-contrast" onclick="toggleHighContrast()" aria-pressed="false" class="px-2.5 py-1 rounded bg-amber-400/15 border border-amber-400/40 text-amber-300 hover:bg-amber-400/25 font-medium transition">
+          Alto Contraste
+        </button>
+        <button id="btn-theme" onclick="toggleDarkMode()" aria-pressed="false" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">
+          Modo Oscuro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegación Principal -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-academic-700 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          CC
+        </div>
+        <div class="leading-tight">
+          <span class="block font-bold text-sm sm:text-base text-slate-900 dark:text-white">IA &amp; Accesibilidad</span>
+          <span class="block text-[11px] text-slate-500 dark:text-slate-400">Educación Superior Inclusiva</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navegación temática" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="#contexto" class="text-slate-600 dark:text-slate-300 hover:text-academic-700 dark:hover:text-blue-400 transition">Contexto y DUA</a>
+        <a href="#arquitectura" class="text-slate-600 dark:text-slate-300 hover:text-academic-700 dark:hover:text-blue-400 transition">PLN y ML</a>
+        <a href="#impacto" class="text-slate-600 dark:text-slate-300 hover:text-academic-700 dark:hover:text-blue-400 transition">Impacto Académico</a>
+        <a href="#simulador" class="text-slate-600 dark:text-slate-300 hover:text-academic-700 dark:hover:text-blue-400 transition">Simulador en Vivo</a>
+        <a href="#retos" class="text-slate-600 dark:text-slate-300 hover:text-academic-700 dark:hover:text-blue-400 transition">Retos Futuros</a>
+      </nav>
+
+      <button onclick="downloadSummary()" class="btn-primary px-3.5 py-2 rounded-lg bg-academic-700 hover:bg-academic-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+        Descargar Ficha (.txt)
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido-principal">
+
+    <!-- HERO / PORTADA ACADÉMICA -->
+    <section id="inicio" class="relative overflow-hidden bg-gradient-to-b from-academic-950 via-academic-900 to-slate-900 text-white py-16 sm:py-24 border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-semibold tracking-wide uppercase mb-6">
+            <span>Investigación y Tecnología Educativa</span>
+            <span>•</span>
+            <span>PLN &amp; Aprendizaje Automático</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white mb-4">
+            IA y Subtítulos Automáticos: Tecnología de Asistencia para la Discapacidad Auditiva en la Educación Superior
+          </h1>
+
+          <p class="accent-text text-lg sm:text-2xl font-medium text-blue-300 mb-6">
+            Hacia un modelo educativo inclusivo mediante el Procesamiento del Lenguaje Natural y el Aprendizaje Automático
+          </p>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-3xl mb-10">
+            El acceso equitativo al discurso académico oral constituye uno de los mayores desafíos en las universidades contemporáneas. Este portal sintetiza los fundamentos teóricos, la arquitectura de reconocimiento automático del habla (ASR) y el impacto pedagógico del subtitulado inteligente en tiempo real.
+          </p>
+
+          <!-- Índice / Mapa de Derivación Temática -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <a href="#contexto" class="card-surface group p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition">
+              <span class="text-xs font-mono text-blue-300 block mb-1">01 / FUNDAMENTOS</span>
+              <span class="font-bold text-white group-hover:text-blue-300 transition block">Barreras y Marco DUA →</span>
+              <span class="text-xs text-slate-400 mt-1 block">Brecha comunicativa en aulas universitarias y diseño universal.</span>
+            </a>
+
+            <a href="#arquitectura" class="card-surface group p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition">
+              <span class="text-xs font-mono text-emerald-300 block mb-1">02 / TECNOLOGÍA</span>
+              <span class="font-bold text-white group-hover:text-emerald-300 transition block">Pipeline PLN y ML →</span>
+              <span class="text-xs text-slate-400 mt-1 block">De la señal acústica al texto puntuado con baja latencia.</span>
+            </a>
+
+            <a href="#impacto" class="card-surface group p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition">
+              <span class="text-xs font-mono text-amber-300 block mb-1">03 / PEDAGOGÍA</span>
+              <span class="font-bold text-white group-hover:text-amber-300 transition block">Impacto en el Aprendizaje →</span>
+              <span class="text-xs text-slate-400 mt-1 block">Beneficios cognitivos, retención y autonomía estudiantil.</span>
+            </a>
+
+            <a href="#simulador" class="card-surface group p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition">
+              <span class="text-xs font-mono text-purple-300 block mb-1">04 / DEMOSTRACIÓN</span>
+              <span class="font-bold text-white group-hover:text-purple-300 transition block">Simulador de Subtítulos →</span>
+              <span class="text-xs text-slate-400 mt-1 block">Prueba interactiva de transcripción académica en vivo.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: CONTEXTO Y BARRERAS EN LA EDUCACIÓN SUPERIOR -->
+    <section id="contexto" class="py-16 sm:py-20 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-700 dark:text-blue-400">01. Contexto y Marco Conceptual</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+            El desafío de la accesibilidad auditiva en el aula universitaria
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            La educación superior depende intensivamente de la exposición magistral, los debates en seminarios y los recursos multimedia. Sin mediación tecnológica, los estudiantes sordos o con hipoacusia enfrentan una sobrecarga cognitiva y pérdida de información crítica.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="card-surface bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950 text-academic-700 dark:text-blue-300 flex items-center justify-center font-bold mb-4">
+              1
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Barreras en la Comunicación Oral</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              La lectura labiofacial solo permite captar entre el 30 % y 45 % del mensaje en condiciones ideales. El movimiento del docente, la iluminación deficiente o el vocabulario técnico especializado reducen drásticamente la comprensión.
+            </p>
+          </article>
+
+          <article class="card-surface bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold mb-4">
+              2
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Limitaciones de la Transcripción Manual</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              La contratación de estenotipistas o intérpretes en tiempo real (CART) implica altos costos operativos y escasez de personal capacitado en terminología científica, limitando su cobertura a pocas asignaturas.
+            </p>
+          </article>
+
+          <article class="card-surface bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold mb-4">
+              3
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Diseño Universal para el Aprendizaje (DUA)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Proveer múltiples formas de representación beneficia no solo a estudiantes con discapacidad auditiva, sino también a estudiantes internacionales, personas con déficit de atención y alumnos que repasan grabaciones.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: ARQUITECTURA TECNOLÓGICA (PLN Y ML) -->
+    <section id="arquitectura" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-700 dark:text-blue-400">02. Arquitectura de Inteligencia Artificial</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+            ¿Cómo funcionan los subtítulos automatizados mediante PLN y ML?
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Selecciona cada etapa del flujo de procesamiento para explorar cómo las redes neuronales profundas transforman la voz del docente en texto legible en menos de un segundo.
+          </p>
+        </div>
+
+        <!-- Selector Interactivo de Etapas del Pipeline -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 flex flex-col gap-3" role="tablist" aria-label="Etapas del procesamiento de voz a texto">
+            <button onclick="selectStage(0)" id="stage-btn-0" role="tab" aria-selected="true" class="stage-btn text-left p-4 rounded-xl border-2 border-academic-700 bg-white dark:bg-slate-900 shadow-sm transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-academic-700 dark:text-blue-400">FASE 01 · SEÑAL</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-academic-700 dark:text-blue-300">16 kHz PCM</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white mt-1">1. Captura Acústica y Reducción de Ruido</h3>
+            </button>
+
+            <button onclick="selectStage(1)" id="stage-btn-1" role="tab" aria-selected="false" class="stage-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-slate-500">FASE 02 · DEEP LEARNING</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Transformers / Conformer</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white mt-1">2. Modelado Acústico (ASR End-to-End)</h3>
+            </button>
+
+            <button onclick="selectStage(2)" id="stage-btn-2" role="tab" aria-selected="false" class="stage-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-slate-500">FASE 03 · PLN SEMÁNTICO</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Vocabulario Técnico</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white mt-1">3. Modelado de Lenguaje y Contexto</h3>
+            </button>
+
+            <button onclick="selectStage(3)" id="stage-btn-3" role="tab" aria-selected="false" class="stage-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-slate-500">FASE 04 · POST-PROCESADO</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Diarización + Puntuación</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white mt-1">4. Puntuación Automática y Diarización</h3>
+            </button>
+          </div>
+
+          <!-- Panel de Detalle Técnico -->
+          <div id="stage-detail" role="tabpanel" class="lg:col-span-7 card-surface bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <!-- Rellenado dinámicamente vía JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: IMPACTO EDUCATIVO Y COMPARATIVA -->
+    <section id="impacto" class="py-16 sm:py-20 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-700 dark:text-blue-400">03. Evidencia Pedagógica</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+            Transformación del aprendizaje y métricas de calidad
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            La evaluación de sistemas de subtitulado en entornos universitarios se mide tanto por su precisión técnica (Tasa de Error de Palabras o WER) como por su impacto en la autonomía del estudiante.
+          </p>
+        </div>
+
+        <!-- Indicadores Clave -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+          <div class="card-surface p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-semibold uppercase text-slate-500">Latencia Objetivo</span>
+            <p class="accent-text text-3xl font-extrabold text-academic-700 dark:text-blue-400 mt-2">&lt; 500 ms</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Permite seguir el hilo argumental y participar en debates en tiempo real.</p>
+          </div>
+
+          <div class="card-surface p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-semibold uppercase text-slate-500">Precisión ASR Moderna</span>
+            <p class="accent-text text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">94% – 97%</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Con modelos tipo Whisper/Conformer ajustados a glosarios de facultad.</p>
+          </div>
+
+          <div class="card-surface p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-semibold uppercase text-slate-500">Cobertura Institucional</span>
+            <p class="accent-text text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-2">24 / 7</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Escalabilidad simultánea en decenas de aulas, laboratorios y seminarios.</p>
+          </div>
+
+          <div class="card-surface p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-semibold uppercase text-slate-500">Valor Secundario</span>
+            <p class="accent-text text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-2">Apuntes IA</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Generación automática de transcripciones buscables y resúmenes post-clase.</p>
+          </div>
+        </div>
+
+        <!-- Tabla Comparativa Accesible -->
+        <div class="card-surface overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <table class="w-full text-left border-collapse text-sm">
+            <caption class="sr-only">Comparativa entre métodos de accesibilidad auditiva en la educación superior</caption>
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                <th scope="col" class="py-3.5 px-4 font-bold">Dimensión Evaluada</th>
+                <th scope="col" class="py-3.5 px-4 font-bold">Sin Apoyo Tecnológico</th>
+                <th scope="col" class="py-3.5 px-4 font-bold">Transcripción Humana (CART)</th>
+                <th scope="col" class="py-3.5 px-4 font-bold text-academic-700 dark:text-blue-400">IA + Subtítulos Automáticos (ASR/PLN)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <th scope="row" class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Disponibilidad</th>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Nula en discurso oral</td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Limitada por agenda y presupuesto</td>
+                <td class="py-3.5 px-4 font-medium text-emerald-700 dark:text-emerald-400">Inmediata y escalable a toda la universidad</td>
+              </tr>
+              <tr>
+                <th scope="row" class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Costo por Hora Lectiva</th>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Bajo (alto costo académico)</td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Alto ($40 – $100 USD/hora)</td>
+                <td class="py-3.5 px-4 font-medium text-emerald-700 dark:text-emerald-400">Muy bajo (&lt; $0.50 USD/hora en nube)</td>
+              </tr>
+              <tr>
+                <th scope="row" class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Vocabulario Técnico</th>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Difícil lectura labial</td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Requiere preparación previa</td>
+                <td class="py-3.5 px-4 font-medium text-emerald-700 dark:text-emerald-400">Adaptable mediante glosarios personalizados</td>
+              </tr>
+              <tr>
+                <th scope="row" class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Registro para Estudio</th>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Depende de apuntes de terceros</td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Entrega posterior a la sesión</td>
+                <td class="py-3.5 px-4 font-medium text-emerald-700 dark:text-emerald-400">Exportación instantánea con marcas de tiempo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: SIMULADOR INTERACTIVO DE SUBTÍTULOS EN EL AULA -->
+    <section id="simulador" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-700 dark:text-blue-400">04. Demostración Práctica</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+            Simulador de Subtitulado Inteligente en Clase Magistral
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Observa cómo un sistema de PLN aplica diarización de hablantes, puntuación automática y resaltado de términos clave durante un seminario universitario.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Pantalla Simulada de Aula -->
+          <div class="lg:col-span-8 card-surface rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-lg flex flex-col justify-between min-h-[380px]">
+            <!-- Barra superior de la clase -->
+            <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+              <div class="flex items-center gap-2">
+                <span id="sim-indicator" class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
+                <span class="font-semibold text-white">Seminario: Inteligencia Artificial y Accesibilidad</span>
+              </div>
+              <span class="font-mono text-slate-400">Modelo: ASR-Conformer-ES · WER: 3.2%</span>
+            </div>
+
+            <!-- Área visual de diapositiva académica -->
+            <div class="p-6 sm:p-8 flex-1 flex flex-col justify-center items-center text-center bg-gradient-to-br from-slate-900 via-academic-950 to-slate-950">
+              <div class="max-w-xl p-5 rounded-xl border border-blue-500/20 bg-blue-950/20">
+                <p class="text-xs font-mono uppercase tracking-wider text-blue-300 mb-2">Diapositiva Activa · Unidad 3</p>
+                <p class="text-base sm:text-lg font-semibold text-white">
+                  "El Aprendizaje Automático reduce la brecha de acceso cuando integra modelos acústicos robustos con adaptación léxica del dominio."
+                </p>
+              </div>
+            </div>
+
+            <!-- Caja de Subtítulos en Vivo -->
+            <div class="p-4 sm:p-6 bg-black/90 border-t border-slate-800">
+              <div id="caption-box" aria-live="polite" class="min-h-[84px] flex flex-col justify-center rounded-xl px-4 py-3 bg-slate-900/90 border border-slate-700 text-white text-base sm:text-lg leading-relaxed caption-glow">
+                <span class="text-slate-400 text-sm">Pulsa "Iniciar Simulación de Clase" para visualizar los subtítulos generados en tiempo real...</span>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <button id="btn-sim-toggle" onclick="toggleSimulation()" class="btn-primary px-4 py-2 rounded-lg bg-academic-700 hover:bg-academic-600 text-white text-sm font-semibold transition">
+                    ▶ Iniciar Simulación de Clase
+                  </button>
+                  <button onclick="resetSimulation()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
+                    Reiniciar
+                  </button>
+                </div>
+
+                <!-- Personalización del subtítulo -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+                    <input id="chk-speaker" type="checkbox" checked onchange="renderCurrentCaption()" class="rounded text-academic-600">
+                    <span>Diarización [Hablante]</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer ml-2">
+                    <input id="chk-yellow" type="checkbox" onchange="updateCaptionStyle()" class="rounded text-academic-600">
+                    <span>Texto Amarillo (Alta Visibilidad)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transcripción Acumulada en Vivo -->
+          <div class="lg:col-span-4 card-surface bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col h-[380px]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Registro Automático (Apuntes)</h3>
+              <span id="transcript-count" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 bloques</span>
+            </div>
+            <div id="transcript-log" class="flex-1 overflow-y-auto py-3 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              <p class="italic text-slate-400">Las intervenciones transcritas aparecerán aquí con su marca de tiempo para consulta posterior.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: RETOS ÉTICOS, TÉCNICOS Y LÍNEAS FUTURAS -->
+    <section id="retos" class="py-16 sm:py-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-academic-700 dark:text-blue-400">05. Discusión Crítica</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+            Retos actuales y líneas futuras de investigación
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3">
+            Aunque el Aprendizaje Automático ha transformado la accesibilidad auditiva, su implementación responsable en universidades exige resolver cuatro desafíos clave.
+          </p>
+        </div>
+
+        <div class="space-y-3" id="accordion-container">
+          <div class="card-surface rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <button onclick="toggleAccordion(0)" aria-expanded="true" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span>1. Sesgos algorítmicos en acentos regionales y variantes dialectales</span>
+              <span id="acc-icon-0" class="text-academic-700 dark:text-blue-400 font-mono text-lg">−</span>
+            </button>
+            <div id="acc-panel-0" class="px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Los modelos comerciales suelen entrenarse con corpus predominantes de ciertas regiones, elevando la tasa de error ante acentos locales o docentes no nativos. Es imprescindible el ajuste fino (<em>fine-tuning</em>) con corpus académicos diversos.
+            </div>
+          </div>
+
+          <div class="card-surface rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <button onclick="toggleAccordion(1)" aria-expanded="false" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span>2. Terminología especializada, fórmulas matemáticas y cambio de código</span>
+              <span id="acc-icon-1" class="text-academic-700 dark:text-blue-400 font-mono text-lg">+</span>
+            </button>
+            <div id="acc-panel-1" class="hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              En facultades de ingeniería, medicina o derecho, los docentes alternan idiomas (<em>code-switching</em>) y dictan notación simbólica. La integración de ontologías de asignatura y modelos multimodales (que leen las diapositivas proyectadas) mejora sustancialmente la precisión.
+            </div>
+          </div>
+
+          <div class="card-surface rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <button onclick="toggleAccordion(2)" aria-expanded="false" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span>3. Privacidad de datos y soberanía tecnológica universitaria</span>
+              <span id="acc-icon-2" class="text-academic-700 dark:text-blue-400 font-mono text-lg">+</span>
+            </button>
+            <div id="acc-panel-2" class="hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Enviar el audio continuo de clases a servidores externos plantea riesgos de confidencialidad y propiedad intelectual. El despliegue de modelos ligeros en infraestructura local (<em>on-premise</em>) garantiza el cumplimiento normativo de protección de datos.
+            </div>
+          </div>
+
+          <div class="card-surface rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <button onclick="toggleAccordion(3)" aria-expanded="false" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span>4. Complementariedad con la Lengua de Señas (no sustitución)</span>
+              <span id="acc-icon-3" class="text-academic-700 dark:text-blue-400 font-mono text-lg">+</span>
+            </button>
+            <div id="acc-panel-3" class="hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Para los estudiantes cuya primera lengua es la Lengua de Señas, el texto escrito es una segunda lengua. Los subtítulos automáticos deben coexistir con intérpretes y futuros avatares de traducción neuronal bidireccional.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de Página Académico -->
+  <footer class="bg-slate-900 text-slate-300 py-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+      <div>
+        <p class="font-bold text-white text-sm">IA y Subtítulos Automáticos en la Educación Superior</p>
+        <p class="text-slate-400 mt-1">Recurso informativo sobre Procesamiento del Lenguaje Natural, Aprendizaje Automático e Inclusión Educativa.</p>
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href="#inicio" class="hover:text-white transition">Volver arriba ↑</a>
+        <button onclick="downloadSummary()" class="text-blue-400 hover:text-blue-300 font-semibold transition">Exportar resumen académico</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Controles de Accesibilidad
+    function setFontScale(scale) {
+      document.documentElement.style.setProperty('--font-scale', scale);
+    }
+
+    function toggleHighContrast() {
+      const active = document.body.classList.toggle('high-contrast');
+      const btn = document.getElementById('btn-contrast');
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const btn = document.getElementById('btn-theme');
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      btn.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+    }
+
+    // 2. Datos interactivos del Pipeline PLN / ML
+    const stages = [
+      {
+        badge: "FASE 01 · PROCESAMIENTO DE SEÑAL",
+        title: "Captura Acústica y Reducción de Ruido Ambiental",
+        desc: "El micrófono del aula digitaliza la onda sonora del docente (generalmente a 16 kHz) y la segmenta en ventanas temporales de 20 a 25 milisegundos. Redes neuronales de supresión de ruido filtran ecos del salón, murmullos y ventilación antes de extraer espectrogramas Log-Mel.",
+        metrics: [
+          { label: "Ventana de análisis", val: "25 ms con salto de 10 ms" },
+          { label: "Representación", val: "Espectrograma Log-Mel (80 bandas)" }
+        ]
+      },
+      {
+        badge: "FASE 02 · APRENDIZAJE PROFUNDO (ASR)",
+        title: "Modelado Acústico mediante Arquitecturas Conformer y Whisper",
+        desc: "Las arquitecturas híbridas de convolución y autoatención (Transformers/Conformer) analizan dependencias locales y globales en el audio, mapeando secuencias acústicas directamente a subpalabras (tokens) sin requerir diccionarios fonéticos manuales.",
+        metrics: [
+          { label: "Arquitectura clave", val: "Encoder-Decoder / RNN-T" },
+          { label: "Decodificación", val: "Streaming por bloques (Chunked)" }
+        ]
+      },
+      {
+        badge: "FASE 03 · PROCESAMIENTO DEL LENGUAJE NATURAL",
+        title: "Modelado de Lenguaje y Adaptación al Dominio Universitario",
+        desc: "Un modelo de lenguaje contextual evalúa la probabilidad semántica de cada secuencia de palabras. Mediante técnicas de biasing contextual, el sistema prioriza términos técnicos de la asignatura (ej. 'homomorfismo', 'apoptosis' o 'jurisprudencia') extraídos del sílabo.",
+        metrics: [
+          { label: "Técnica de ajuste", val: "Contextual Biasing + LoRA" },
+          { label: "Reducción de error", val: "Hasta -40% en términos técnicos" }
+        ]
+      },
+      {
+        badge: "FASE 04 · LEGIBILIDAD Y EXPERIENCIA DE USUARIO",
+        title: "Puntuación Automática, Capitalización y Diarización",
+        desc: "El texto bruto carece de comas, puntos o identificación de quién habla. Un modelo secundario de PLN inserta signos de puntuación según la prosodia y el contexto sintáctico, mientras la diarización etiqueta intervenciones ([Docente], [Estudiante]) para facilitar la lectura rápida.",
+        metrics: [
+          { label: "Velocidad recomendada", val: "Máx. 140-160 palabras/min" },
+          { label: "Líneas en pantalla", val: "2 líneas de hasta 42 caracteres" }
+        ]
+      }
+    ];
+
+    function selectStage(index) {
+      const detail = document.getElementById('stage-detail');
+      const data = stages[index];
+
+      document.querySelectorAll('.stage-btn').forEach((btn, i) => {
+        const active = i === index;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          btn.className = "stage-btn text-left p-4 rounded-xl border-2 border-academic-700 bg-white dark:bg-slate-900 shadow-sm transition";
+        } else {
+          btn.className = "stage-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 transition";
+        }
+      });
+
+      detail.innerHTML = `
+        <span class="text-xs font-mono font-bold text-academic-700 dark:text-blue-400">${data.badge}</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2 mb-4">${data.title}</h3>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">${data.desc}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+          ${data.metrics.map(m => `
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <span class="block text-xs text-slate-500 dark:text-slate-400">${m.label}</span>
+              <span class="block font-mono font-semibold text-sm text-slate-900 dark:text-white mt-1">${m.val}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 3. Simulador de Subtítulos en Vivo
+    const simulationScript = [
+      { time: "00:04", speaker: "Docente", text: "Bienvenidos al seminario. Hoy analizaremos cómo el Procesamiento del Lenguaje Natural transforma la accesibilidad universitaria." },
+      { time: "00:12", speaker: "Docente", text: "Cuando un estudiante con discapacidad auditiva asiste a una clase sin subtítulos, pierde matices conceptuales clave." },
+      { time: "00:21", speaker: "Estudiante", text: "Profesora, ¿cómo evita el modelo de Inteligencia Artificial confundir términos técnicos de ingeniería o medicina?" },
+      { time: "00:30", speaker: "Docente", text: "Excelente pregunta. Utilizamos adaptación léxica contextual alimentada previamente con el glosario oficial de la asignatura." },
+      { time: "00:40", speaker: "Docente", text: "De este modo, la latencia se mantiene por debajo de medio segundo y toda la clase queda registrada como apuntes accesibles." }
+    ];
+
+    let simInterval = null;
+    let simIndex = -1;
+
+    function toggleSimulation() {
+      const btn = document.getElementById('btn-sim-toggle');
+      const indicator = document.getElementById('sim-indicator');
+
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+        btn.textContent = "▶ Reanudar Simulación";
+        indicator.className = "h-2.5 w-2.5 rounded-full bg-amber-400";
+        return;
+      }
+
+      btn.textContent = "⏸ Pausar Simulación";
+      indicator.className = "h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse";
+
+      if (simIndex === -1) {
+        document.getElementById('transcript-log').innerHTML = '';
+        advanceSimulation();
+      }
+
+      simInterval = setInterval(advanceSimulation, 3800);
+    }
+
+    function advanceSimulation() {
+      simIndex++;
+      if (simIndex >= simulationScript.length) {
+        clearInterval(simInterval);
+        simInterval = null;
+        document.getElementById('btn-sim-toggle').textContent = "↻ Repetir Simulación";
+        document.getElementById('sim-indicator').className = "h-2.5 w-2.5 rounded-full bg-blue-400";
+        return;
+      }
+
+      renderCurrentCaption();
+      appendTranscriptLog(simulationScript[simIndex]);
+    }
+
+    function renderCurrentCaption() {
+      const box = document.getElementById('caption-box');
+      if (simIndex < 0 || simIndex >= simulationScript.length) return;
+
+      const item = simulationScript[simIndex];
+      const showSpeaker = document.getElementById('chk-speaker').checked;
+      const prefix = showSpeaker ? `<span class="font-bold text-blue-300">[${item.speaker}]:</span> ` : '';
+      box.innerHTML = `<p>${prefix}${item.text}</p>`;
+    }
+
+    function updateCaptionStyle() {
+      const box = document.getElementById('caption-box');
+      const isYellow = document.getElementById('chk-yellow').checked;
+      if (isYellow) {
+        box.classList.remove('text-white');
+        box.classList.add('text-amber-300');
+      } else {
+        box.classList.remove('text-amber-300');
+        box.classList.add('text-white');
+      }
+    }
+
+    function appendTranscriptLog(item) {
+      const log = document.getElementById('transcript-log');
+      const count = document.getElementById('transcript-count');
+      const entry = document.createElement('div');
+      entry.className = "p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700";
+      entry.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1">
+          <span class="font-semibold text-academic-700 dark:text-blue-400">${item.speaker}</span>
+          <span>${item.time}</span>
+        </div>
+        <p class="text-slate-700 dark:text-slate-200">${item.text}</p>
+      `;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+      count.textContent = `${simIndex + 1} bloques`;
+    }
+
+    function resetSimulation() {
+      clearInterval(simInterval);
+      simInterval = null;
+      simIndex = -1;
+      document.getElementById('btn-sim-toggle').textContent = "▶ Iniciar Simulación de Clase";
+      document.getElementById('sim-indicator').className = "h-2.5 w-2.5 rounded-full bg-slate-500";
+      document.getElementById('caption-box').innerHTML = `<span class="text-slate-400 text-sm">Pulsa "Iniciar Simulación de Clase" para visualizar los subtítulos generados en tiempo real...</span>`;
+      document.getElementById('transcript-log').innerHTML = `<p class="italic text-slate-400">Las intervenciones transcritas aparecerán aquí con su marca de tiempo para consulta posterior.</p>`;
+      document.getElementById('transcript-count').textContent = "0 bloques";
+    }
+
+    // 4. Acordeón de Retos
+    function toggleAccordion(idx) {
+      const panel = document.getElementById(`acc-panel-${idx}`);
+      const icon = document.getElementById(`acc-icon-${idx}`);
+      const btn = panel.previousElementSibling;
+      const isHidden = panel.classList.toggle('hidden');
+      icon.textContent = isHidden ? '+' : '−';
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    }
+
+    // 5. Descarga de Ficha Resumen
+    function downloadSummary() {
+      const text = [
+        "IA Y SUBTÍTULOS AUTOMÁTICOS: TECNOLOGÍA DE ASISTENCIA PARA LA DISCAPACIDAD AUDITIVA EN LA EDUCACIÓN SUPERIOR",
+        "Subtítulo: Hacia un modelo educativo inclusivo mediante el Procesamiento del Lenguaje Natural y el Aprendizaje Automático",
+        "==========================================================================================",
+        "",
+        "1. CONTEXTO Y MARCO DUA",
+        "- La lectura labiofacial cubre solo el 30%-45% del mensaje oral en el aula.",
+        "- El Diseño Universal para el Aprendizaje (DUA) promueve la accesibilidad multimodal para toda la comunidad estudiantil.",
+        "",
+        "2. ARQUITECTURA TECNOLÓGICA (PLN Y ML)",
+        "- Fase 1: Captura acústica (16 kHz) y supresión neuronal de ruido.",
+        "- Fase 2: Reconocimiento Automático del Habla (ASR) con redes Transformers / Conformer.",
+        "- Fase 3: Modelado de lenguaje y adaptación contextual a glosarios académicos.",
+        "- Fase 4: Puntuación automática y diarización de hablantes en tiempo real (< 500 ms).",
+        "",
+        "3. IMPACTO PEDAGÓGICO",
+        "- Escalabilidad 24/7 en clases magistrales, seminarios y recursos audiovisuales.",
+        "- Generación automática de transcripciones buscables para el estudio autónomo."
+      ].join("\n");
+
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Ficha_IA_Subtitulos_Educacion_Superior.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicializar primera fase al cargar
+    selectStage(0);
+  </script>
+</body>
+</html>
